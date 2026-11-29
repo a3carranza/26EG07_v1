@@ -1,0 +1,120 @@
+---
+title: "Typing Task: Pilot"
+format: gfm
+---
+
+```{r, echo=FALSE}
+suppressWarnings(suppressMessages(
+  invisible(capture.output({
+    source("Scripts/Math_Answers.R", echo = FALSE)
+    source("Scripts/Math_TypeAnalysis.R", echo = FALSE)
+  }))
+))
+```
+
+# Overview 
+2x2 Within-Subject Design. **IV 1: Math difficulty (Hard vs. Easy)**. Hard math involved one step algebra, easy math was simple arithmetic. **IV 2: Focus Direction (Math vs Typing) ** In each block participants were instructed to devote more focus to typing or to the math problems. All participant completed the typing task as a secondary measure of load. Secondary task was composed of a four key sequence: 4-3-1-2.
+
+```{r, echo=FALSE}
+demo<-read.csv("Data/Demographics.csv")
+
+mean_demo<-demo%>%
+  summarise(Mean = mean(age), n=n())
+
+Gender_demo<-demo%>%count(gender)
+
+```
+## Demographics
+Collected: 73
+
+*Removed:* 29
+Two were removed for corrupted typing data, 27 removed for non-compliance with study, I.E. were totally silent for one or more blocks. 
+
+
+**Total Participants Analyzed:** 44
+
+
+
+```{r, echo=FALSE}
+cat("Mean Age:", mean_demo$Mean, "\n")
+cat("Female:", Gender_demo$n[1], "\n")
+```
+
+
+## Math Problem Data
+
+### Anova results
+
+#### Block Proportion Correct 
+
+```{r, echo=FALSE}
+print(summary(model_score))
+```
+
+```{r, echo=FALSE}
+eta_squared(model_score, partial = TRUE, ci = 0.95)
+```
+
+
+#### Block Proportion Correct Graph
+```{r, Score_graph, echo=FALSE}
+score_graph
+```
+*Note.* Error Bars denote SE. Score is out of 14.
+
+### Proportion correct from attempted
+
+```{r, echo=FALSE}
+print(summary(model_num))
+```
+
+##### Attempted Graph
+```{r, echo=FALSE}
+Number_graph
+```
+
+*Note.* Error Bars denote SE. Proportion correct from those attempted.
+
+## Typing Task Data
+
+### Anova for Typing Scores 
+
+```{r,echo=FALSE}
+summary(model)
+```
+
+```{r, echo=FALSE}
+eta_squared(model, partial = TRUE, ci=0.95)
+```
+
+#### Average number of sequences typed across conditions.
+
+```{r, Sequence_graph, echo=FALSE}
+Math_graph
+```
+
+*Note.* Error Bars denote SE
+
+
+
+
+
+
+### Average number of sequences across time
+
+```{r, echo=FALSE}
+summary(ModelTime)
+```
+
+```{r, TimePoint_Graph,echo=FALSE}
+time_point
+```
+
+*Note.* Error Bars denote SE
+
+#### Tukey-Adjusted Pairwise Comparisons of Sequence Counts Across Blocks
+
+```{r,echo=FALSE}
+print(TukeyTableTime)
+```
+
