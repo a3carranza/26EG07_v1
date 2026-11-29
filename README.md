@@ -32,40 +32,53 @@ blocks.
 
 
     Error: ID
-              Df Sum Sq Mean Sq F value Pr(>F)
-    Residuals 43  8.873  0.2064               
+                    Df Sum Sq Mean Sq F value Pr(>F)
+    focus_direction  1  0.103  0.1033   0.492  0.487
+    Residuals       42  8.816  0.2099               
 
     Error: ID:focus_direction
                     Df Sum Sq Mean Sq F value Pr(>F)  
-    focus_direction  1 0.1461 0.14613   4.077 0.0497 *
-    Residuals       43 1.5414 0.03585                 
+    focus_direction  1 0.1513 0.15127   4.123 0.0487 *
+    math_difficulty  1 0.0002 0.00021   0.006 0.9406  
+    Residuals       42 1.5409 0.03669                 
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
     Error: ID:math_difficulty
-                    Df Sum Sq Mean Sq F value   Pr(>F)    
-    math_difficulty  1  1.036  1.0355   23.35 1.75e-05 ***
-    Residuals       43  1.907  0.0444                     
+                                    Df Sum Sq Mean Sq F value   Pr(>F)    
+    math_difficulty                  1 1.0425  1.0425  23.313 1.85e-05 ***
+    focus_direction:math_difficulty  1 0.0279  0.0279   0.623    0.434    
+    Residuals                       42 1.8782  0.0447                     
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
     Error: ID:focus_direction:math_difficulty
                                     Df Sum Sq Mean Sq F value Pr(>F)
-    focus_direction:math_difficulty  1 0.0153 0.01533   0.625  0.433
-    Residuals                       43 1.0548 0.02453               
+    focus_direction:math_difficulty  1 0.0147 0.01472   0.599  0.443
+    Residuals                       43 1.0571 0.02458               
+
+    Error: Within
+              Df    Sum Sq   Mean Sq F value Pr(>F)
+    Residuals  1 1.042e-33 1.042e-33               
 
     # Effect Size for ANOVA (Type I)
 
     Group                              |                       Parameter
     --------------------------------------------------------------------
+    ID                                 |                 focus_direction
     ID:focus_direction                 |                 focus_direction
+    ID:focus_direction                 |                 math_difficulty
     ID:math_difficulty                 |                 math_difficulty
+    ID:math_difficulty                 | focus_direction:math_difficulty
     ID:focus_direction:math_difficulty | focus_direction:math_difficulty
 
     Group                              | Eta2 (partial) |       95% CI
     ------------------------------------------------------------------
+    ID                                 |           0.01 | [0.00, 1.00]
     ID:focus_direction                 |           0.09 | [0.00, 1.00]
-    ID:math_difficulty                 |           0.35 | [0.17, 1.00]
+    ID:focus_direction                 |       1.34e-04 | [0.00, 1.00]
+    ID:math_difficulty                 |           0.36 | [0.17, 1.00]
+    ID:math_difficulty                 |           0.01 | [0.00, 1.00]
     ID:focus_direction:math_difficulty |           0.01 | [0.00, 1.00]
 
     - One-sided CIs: upper bound fixed at [1.00].
@@ -80,25 +93,32 @@ blocks.
 
 
     Error: ID
-              Df Sum Sq Mean Sq F value Pr(>F)
-    Residuals 43  4.461  0.1037               
+                    Df Sum Sq Mean Sq F value Pr(>F)
+    focus_direction  1  0.058 0.05818   0.554  0.461
+    Residuals       42  4.408 0.10494               
 
     Error: ID:focus_direction
                     Df Sum Sq  Mean Sq F value Pr(>F)
-    focus_direction  1 0.0004 0.000362   0.012  0.914
-    Residuals       43 1.3210 0.030720               
+    focus_direction  1 0.0003 0.000281   0.009  0.925
+    math_difficulty  1 0.0135 0.013546   0.435  0.513
+    Residuals       42 1.3084 0.031153               
 
     Error: ID:math_difficulty
-                    Df Sum Sq Mean Sq F value  Pr(>F)   
-    math_difficulty  1 0.3507  0.3507   8.377 0.00595 **
-    Residuals       43 1.8001  0.0419                   
+                                    Df Sum Sq Mean Sq F value  Pr(>F)   
+    math_difficulty                  1 0.3504  0.3504   8.199 0.00651 **
+    focus_direction:math_difficulty  1 0.0058  0.0058   0.136 0.71436   
+    Residuals                       42 1.7947  0.0427                   
     ---
     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
     Error: ID:focus_direction:math_difficulty
                                     Df Sum Sq Mean Sq F value Pr(>F)
-    focus_direction:math_difficulty  1 0.0004 0.00037   0.011  0.916
+    focus_direction:math_difficulty  1 0.0004 0.00039   0.012  0.914
     Residuals                       43 1.4177 0.03297               
+
+    Error: Within
+              Df    Sum Sq   Mean Sq F value Pr(>F)
+    Residuals  1 5.462e-35 5.462e-35               
 
 ##### Attempted Graph
 
