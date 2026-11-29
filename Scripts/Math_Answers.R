@@ -143,6 +143,3 @@ Int_means <- Number_completed %>%
             SE   = SD / sqrt(n()),
             .groups = "drop")
 
-score_graph <- plot_by_condition(Graph_data, Score_Correct, "Average Block Score")
-score_graph
-
