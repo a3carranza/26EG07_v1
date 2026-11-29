@@ -117,29 +117,3 @@ score_graph <- ggplot(Graph_data, aes(x = math_difficulty,
 
 score_graph
 
-# Analysis 2: raw score per block -----------------------------------------
-
-model_score <- aov(
-  Score_Correct ~ focus_direction * math_difficulty +
-    Error(ID / (focus_direction * math_difficulty)),
-  data = Number_completed
-)
-summary(model_score)
-eta_squared(model_score, partial = TRUE, ci = 0.95)
-
-# Descriptive
-mathdiff_means <- Number_completed %>%
-  group_by(math_difficulty) %>%
-  summarise(Mean = mean(Score_Correct), SD = sd(Score_Correct))
-
-Typedir_means <- Number_completed %>%
-  group_by(focus_direction) %>%
-  summarise(Mean = mean(Score_Correct), SD = sd(Score_Correct))
-
-Int_means <- Number_completed %>%
-  group_by(math_difficulty, focus_direction) %>%
-  summarise(Mean = mean(Score_Correct),
-            SD   = sd(Score_Correct),
-            SE   = SD / sqrt(n()),
-            .groups = "drop")
-
