@@ -51,17 +51,13 @@ blocks.
 
 **Math Means:**
 
-| math_difficulty | Means |   SD |
-|:----------------|------:|-----:|
-| easy            |  7.67 | 4.07 |
-| hard            |  5.52 | 3.73 |
+- **easy:** *M* = 7.67, *SD* = 4.07
+- **hard:** *M* = 5.52, *SD* = 3.73
 
-**Typing Means:**
+**Inst Means:**
 
-| focus_direction | Means |   SD |
-|:----------------|------:|-----:|
-| math            |  6.19 | 4.01 |
-| typing          |  7.00 | 4.05 |
+- **math:** *M* = 6.19, *SD* = 4.01
+- **typing:** *M* = 7.00, *SD* = 4.05
 
 ## Typing Task Data
 
@@ -83,6 +79,16 @@ blocks.
 ![](README_files/figure-commonmark/Sequences_graph-1.png)
 
 *Note.* Error Bars denote SE
+
+**Math Means:**
+
+- **easy:** *M* = 24.88, *SD* = 10.88
+- **hard:** *M* = 25.56, *SD* = 11.06
+
+**Inst Means:**
+
+- **math:** *M* = 24.45, *SD* = 10.37
+- **typing:** *M* = 25.98, *SD* = 11.49
 
 ### Average number of sequences across time
 

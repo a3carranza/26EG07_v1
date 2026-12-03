@@ -122,6 +122,17 @@ apa_rstatix <- function(tab) {
 
 
 time_tab <- rstatix_table(time.aov)
+
+# APA M/SD lines, e.g. "- **Hard:** *M* = 10.25, *SD* = 2.10"
+apa_msd <- function(df, d = 2) {
+  df  <- as.data.frame(df)
+  m   <- df[[grep("mean|avg|^m$", names(df), ignore.case = TRUE)[1]]]
+  s   <- df[[grep("sd",           names(df), ignore.case = TRUE)[1]]]
+  lab <- apply(df[!sapply(df, is.numeric)], 1, paste, collapse = " / ")
+  cat("\n", paste0("- **", lab, ":** *M* = ", sprintf(paste0("%.", d, "f"), m),
+                   ", *SD* = ", sprintf(paste0("%.", d, "f"), s)), "", sep = "\n")
+}
+
 ```
 
 
@@ -177,14 +188,14 @@ score_graph
 
 **Math Means:**
 
-```{r,echo=FALSE}
-kable(mathdiff_means, digits = 2)
+```{r, echo=FALSE, results='asis'}
+apa_msd(mathdiff_means)
 ```
 
-**Typing Means:**
+**Inst Means:**
 
-```{r,echo=FALSE}
-kable(Typedir_Means, digits = 2)
+```{r, echo=FALSE, results='asis'}
+apa_msd(Typedir_Means)
 ```
 
 
@@ -207,6 +218,17 @@ Math_graph
 *Note.* Error Bars denote SE
 
 
+**Math Means:**
+
+```{r, echo=FALSE, results='asis'}
+apa_msd(Cog_avg)
+```
+
+**Inst Means:**
+
+```{r, echo=FALSE, results='asis'}
+apa_msd(focus_avg)
+```
 
 
 ### Average number of sequences across time
