@@ -11,16 +11,19 @@ Math_answers <- read_csv("Data/Math_Data_Graded_Clean.csv") %>%
 Number_completed <- Math_answers %>%
   select(ID, focus_direction, math_difficulty, block_number,
          Number_Attempted, Block_Score) %>%
-  distinct() %>%
   mutate(
     # 111 is a data-entry error for 11
-    Number_Attempted   = if_else(Number_Attempted == 111, 11, Number_Attempted),
+    Number_Attempted = if_else(Number_Attempted == 111, 11, Number_Attempted)
+  ) %>%
+  distinct() %>%
+  mutate(
     Proportion_correct = Block_Score / Number_Attempted,
     Score_Correct      = Block_Score / 14,
     across(c(ID, focus_direction, math_difficulty, block_number), as.factor)
   )
-
 n_distinct(Number_completed$ID)  # number of participants
+
+Number_completed %>% count(ID) %>% filter(n != 4)
 
 
 # Analysis based on Proportion completed from Attempted -------------------
@@ -60,26 +63,26 @@ Number_graph
 
 # Anova
 model_score <- aov(
-  Score_Correct ~ focus_direction * math_difficulty +
+  Block_Score ~ focus_direction * math_difficulty +
     Error(ID / (focus_direction * math_difficulty)),
   data = Number_completed
 )
 summary(model_score)
-eta_squared(model_score, partial = TRUE, ci = 0.95)
+effectsize::eta_squared(model_score, partial = TRUE, ci = 0.95)
 
 # Means
 mathdiff_means <- Number_completed %>%
   group_by(math_difficulty) %>%
-  summarise(Means = mean(Score_Correct), SD = sd(Score_Correct))
+  summarise(Means = mean(Block_Score), SD = sd(Block_Score))
 
 Typedir_Means <- Number_completed %>%
   group_by(focus_direction) %>%
-  summarise(Means = mean(Score_Correct), SD = sd(Score_Correct))
+  summarise(Means = mean(Block_Score), SD = sd(Block_Score))
 
 Int_means <- Number_completed %>%
   group_by(math_difficulty, focus_direction) %>%
-  summarise(Means = mean(Score_Correct),
-            SD    = sd(Score_Correct),
+  summarise(Means = mean(Block_Score),
+            SD    = sd(Block_Score),
             SE    = SD / sqrt(n()),
             .groups = "drop")
 
@@ -95,7 +98,7 @@ Graph_data$focus_direction <- fct_recode(Graph_data$focus_direction,
                                          "Typing Task Focus" = "typing")
 
 score_graph <- ggplot(Graph_data, aes(x = math_difficulty,
-                                      y = Score_Correct,
+                                      y = Block_Score,
                                       fill = focus_direction)) +
   geom_bar(stat = "summary", fun = "mean", position = position_dodge(1)) +
   geom_errorbar(stat = "summary",
@@ -103,14 +106,14 @@ score_graph <- ggplot(Graph_data, aes(x = math_difficulty,
                 position = position_dodge(1),
                 width = 0.2) +
   scale_y_continuous(
-    breaks = seq(0, 1, 0.2),
+    breaks = seq(0, 14, 2),
     expand = c(0, 0)
   ) +
   scale_fill_manual(values = c(
     "Math Focus"        = "#dc267f",
     "Typing Task Focus" = "#785ef0"
   )) +
-  coord_cartesian(ylim = c(0, 1)) +
+  coord_cartesian(ylim = c(0, 14)) +
   labs(x = "Cognitive Load", y = "Average Block Score", fill = "Task Instructions") +
   theme_classic() +
   theme(text = element_text(size = 16))

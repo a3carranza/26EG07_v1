@@ -1,6 +1,6 @@
 source("Library.R")
 
-
+library(rstatix)
 # Load data ---------------------------------------------------------------
 
 Math_Data <- read_csv("Data/Math_Typing_Data.csv") %>%
@@ -31,7 +31,7 @@ model <- aov(
   data = Math_Data
 )
 summary(model)
-eta_squared(model, partial = TRUE)
+effectsize::eta_squared(model, partial = TRUE)
 
 focus_avg <- Math_Data %>%
   group_by(focus_direction) %>%
@@ -153,48 +153,61 @@ combined_math <- bind_rows(Math_Data, Continous_Data) %>%
       condition == "Post"     ~ 5,
       TRUE                    ~ as.numeric(block_number)
     ),
-    block_number = factor(block_number)
-  )
+    block_number = factor(block_number),
+    ID = as.factor(ID)
+  )%>%mutate(block_number = fct_recode(block_number,
+                                       "Baseline"    = "0",
+                                       "Block 1" = "1",
+                                       "Block 2" = "2",
+                                       "Block 3" = "3",
+                                       "Block 4" = "4",
+                                       "Post"      = "5"),
+             block_number = fct_relevel(block_number,
+                                        "Baseline", "Block 1", "Block 2", "Block 3", 
+                                        "Block 4", "Post"))%>%
+  filter(!sequence_count%in%NA)
 
-combined_math %>%
-  group_by(block_number) %>%
-  summarise(
-    n          = n(),
-    mean_count = mean(sequence_count, na.rm = TRUE),
-    sd_count   = sd(sequence_count, na.rm = TRUE)
-  )
 
-ModelTime <- aov(
-  sequence_count ~ block_number + Error(ID / block_number),
-  data = combined_math
-)
-summary(ModelTime)
 
-TukeyResults <- pairs(
-  emmeans(ModelTime, ~ block_number),
-  adjust = "tukey"
-)
 
-TukeyTableTime <- as.data.frame(summary(TukeyResults))
+time.aov <- anova_test(data = combined_math, dv = sequence_count, wid = ID,
+                       within = block_number, effect.size = "pes")
+time.aov$`Mauchly's Test for Sphericity`
+get_anova_table(time.aov)
+
+time_pair <-  combined_math %>%
+  pairwise_t_test(sequence_count ~ block_number, paired = TRUE,
+                  p.adjust.method = "holm")
+time_pair
 
 time_point <- ggplot(combined_math, aes(x = block_number,
                                         y = sequence_count,
                                         group = 1)) +
-  stat_summary(fun = mean, geom = "line") +
-  stat_summary(fun = mean, geom = "point") +
-  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  stat_summary(fun = mean, geom = "line", color = "black", linewidth = 1) +
+  stat_summary(fun = mean, geom = "point", color = "black", size = 3) +
+  stat_summary(fun.data = mean_se, geom = "errorbar",
+               width = 0.2, color = "black", linewidth = 0.8) +
   scale_x_discrete(labels = c("0" = "Baseline", "5" = "Post")) +
+  scale_y_continuous(breaks = seq(0, 70, by = 10)) +
   coord_cartesian(ylim = c(0, 70)) +
-  scale_y_continuous(
-    breaks = seq(0, 70, by = 10)
-  ) +
-  labs(
-    x = "Time Point",
-    y = "Sequence Count"
-  ) +
-  theme_classic(base_size = 13)
+  labs(x = "Time Point", y = "Sequence Count") +
+  theme_classic(base_size = 16) +
+  theme(
+    text = element_text(color = "black"),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    axis.line = element_line(color = "black"),
+    axis.ticks = element_line(color = "black"),
+    axis.text = element_text(color = "black"),
+    axis.title = element_text(color = "black"),
+    legend.background = element_rect(fill = "white", color = NA),
+    legend.key = element_rect(fill = "white", color = NA),
+    legend.text = element_text(color = "black"),
+    legend.title = element_text(color = "black")
+  )
 
 time_point
+
 
 
 # Power simulation (not run) ----------------------------------------------

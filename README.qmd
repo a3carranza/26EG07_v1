@@ -12,6 +12,119 @@ suppressWarnings(suppressMessages(
 ))
 ```
 
+```{r, setup-tables, echo=FALSE, message=FALSE, warning=FALSE}
+library(dplyr)
+library(broom)
+library(effectsize)
+library(knitr)
+
+options(scipen = 999)  # no scientific notation when printing numbers
+
+# APA-style p: no leading zero, "< .001" for tiny values
+fmt_p <- function(p) ifelse(p < .001, "< .001", sub("^0", "", sprintf("%.3f", p)))
+no_zero <- function(x, d = 2) sub("^(-?)0", "\\1", sprintf(paste0("%.", d, "f"), x))
+
+# effect, df, error df, F, p, partial eta squared
+aov_table <- function(fit) {
+  tab <- tidy(fit)
+  if (!"stratum" %in% names(tab)) tab$stratum <- "Within"
+
+  err <- tab %>%
+    filter(term == "Residuals") %>%
+    select(stratum, df_error = df)
+
+  es <- as.data.frame(effectsize::eta_squared(fit, partial = TRUE, verbose = FALSE))
+  es <- tibble(stratum = if ("Group" %in% names(es)) es$Group else "Within",
+               term = es$Parameter,
+               eta2p = es[[grep("^Eta2", names(es))[1]]])
+
+  tab %>%
+    filter(term != "Residuals") %>%
+    left_join(err, by = "stratum") %>%
+    left_join(es, by = c("stratum", "term")) %>%
+    transmute(term,
+              Effect = gsub(":", " × ", term),
+              df, df_error,
+              F = statistic, p = p.value, eta2p)
+}
+
+# Print the table (drops the raw term column)
+print_aov <- function(tab) {
+  tab %>%
+    mutate(p = fmt_p(p)) %>%
+    select(-term) %>%
+    kable(digits = 2, align = "lrrrrr",
+          col.names = c("Effect", "df", "df (error)", "F", "p", "Partial η²"))
+}
+
+# APA string for one row: F(df, df_error) = x, p = .xxx, ηp² = .xx
+apa_row <- function(r) {
+  p <- if (r$p < .001) "*p* < .001" else paste0("*p* = ", fmt_p(r$p))
+  sprintf("*F*(%g, %g) = %.2f, %s, η²~p~ = %s",
+          r$df, r$df_error, r$F, p, no_zero(r$eta2p))
+}
+
+# Inline APA string for one effect, e.g. `r apa_f(typing_tab, "math_difficulty")`
+# effect = the term name as R names it (use "A:B" for interactions)
+apa_f <- function(tab, effect) apa_row(tab[tab$term == effect, ][1, ])
+
+# One APA line per effect, as a bulleted list (use in a results='asis' chunk)
+apa_lines <- function(tab) {
+  lines <- vapply(seq_len(nrow(tab)), function(i) {
+    paste0("- **", tab$Effect[i], ":** ", apa_row(tab[i, ]))
+  }, character(1))
+  cat("\n", lines, "", sep = "\n")
+}
+
+score_tab <- aov_table(model_score)
+typing_tab <- aov_table(model)
+
+
+
+# ---- Error data: across sections (rstatix::anova_test models) ----
+# get_anova_table() applies the sphericity correction automatically
+# (Greenhouse-Geisser when Mauchly's test is significant), so df can be decimals.
+# Effect size from anova_test is generalized eta squared (ges).
+section_labels <- c("Continuous_Typing_base" = "Baseline",
+                    "Math_DualTask"          = "Math Blocks",
+                    "Continuous_Typing_post" = "Post")
+
+rstatix_table <- function(fit) {
+  tab <- get_anova_table(fit)
+  data.frame(Effect   = gsub("Experiment_Section", "Experiment Section", tab$Effect),
+             df       = as.numeric(tab$DFn),
+             df_error = as.numeric(tab$DFd),
+             F        = as.numeric(tab$F),
+             p        = as.numeric(tab$p),
+             pes      = as.numeric(tab$pes))
+}
+
+print_rstatix <- function(tab) {
+  tab %>%
+    mutate(p = fmt_p(p)) %>%
+    kable(digits = 2, align = "lrrrrr",
+          col.names = c("Effect", "df", "df (error)", "F", "p", "Partial η²"))
+}
+
+apa_rstatix <- function(tab) {
+  lines <- vapply(seq_len(nrow(tab)), function(i) {
+    r <- tab[i, ]
+    p <- if (r$p < .001) "*p* < .001" else paste0("*p* = ", fmt_p(r$p))
+    paste0("- **", r$Effect, ":** ",
+           sprintf("*F*(%s, %s) = %.2f, %s, η²~p~ = %s",
+                   format(round(r$df, 2)), format(round(r$df_error, 2)),
+                   r$F, p, no_zero(r$pes)))
+  }, character(1))
+  cat("\n", lines, "", sep = "\n")
+}
+
+
+
+
+time_tab <- rstatix_table(time.aov)
+```
+
+
 # Overview 
 2x2 Within-Subject Design. **IV 1: Math difficulty (Hard vs. Easy)**. Hard math involved one step algebra, easy math was simple arithmetic. **IV 2: Focus Direction (Math vs Typing) ** In each block participants were instructed to devote more focus to typing or to the math problems. All participant completed the typing task as a secondary measure of load. Secondary task was composed of a four key sequence: 4-3-1-2.
 
@@ -47,49 +160,34 @@ cat("Female:", Gender_demo$n[1], "\n")
 
 #### Block Proportion Correct 
 
-```{r, echo=FALSE}
-print(summary(model_score))
-```
 
 ```{r, echo=FALSE}
-eta_squared(model_score, partial = TRUE, ci = 0.95)
+print_aov(score_tab)
 ```
 
+```{r, echo=FALSE, results='asis'}
+apa_lines(score_tab)
+```
 
-#### Block Proportion Correct Graph
-```{r, Score_graph, echo=FALSE}
+#### Block Score Graph
+```{r, Block_Score_Graph, echo=FALSE}
 score_graph
 ```
 *Note.* Error Bars denote SE. Score is out of 14.
 
-### Proportion correct from attempted
-
-```{r, echo=FALSE}
-print(summary(model_num))
-```
-
-##### Attempted Graph
-```{r, echo=FALSE}
-Number_graph
-```
-
-*Note.* Error Bars denote SE. Proportion correct from those attempted.
-
 ## Typing Task Data
 
-### Anova for Typing Scores 
-
 ```{r,echo=FALSE}
-summary(model)
+print_aov(typing_tab)
 ```
 
-```{r, echo=FALSE}
-eta_squared(model, partial = TRUE, ci=0.95)
+```{r, echo=FALSE, results='asis'}
+apa_lines(typing_tab)
 ```
 
 #### Average number of sequences typed across conditions.
 
-```{r, Sequence_graph, echo=FALSE}
+```{r, Sequences_graph, echo=FALSE}
 Math_graph
 ```
 
@@ -98,23 +196,47 @@ Math_graph
 
 
 
-
-
 ### Average number of sequences across time
 
 ```{r, echo=FALSE}
-summary(ModelTime)
+#| include: false
+aov_tab <- get_anova_table(time.aov)   # GG applied automatically
+sph     <- time.aov$`Mauchly's Test for Sphericity`
+gg      <- time.aov$`Sphericity Corrections`
+
+fmt_p2 <- function(p) ifelse(p < .001, "< .001", paste("=", sub("^0", "", sprintf("%.3f", p))))
 ```
 
-```{r, TimePoint_Graph,echo=FALSE}
+Mauchly's test indicated a violation of sphericity, *W* = `r sprintf("%.2f", sph$W)`,
+*p* `r fmt_p2(sph$p)`, so Greenhouse–Geisser corrected values are reported
+(ε = `r sub("^0", "", sprintf("%.2f", gg$GGe))`)
+
+```{r, echo=FALSE}
+print_rstatix(time_tab)
+```
+
+```{r, echo=FALSE, results='asis'}
+apa_rstatix(time_tab)
+```
+
+
+```{r,Time_point_graph,echo=FALSE}
 time_point
 ```
 
+**Math Means:**
+`print(mathdiff_means)`
+
+**Typing means:**
+`print(Typedir_Means)`
+
+
 *Note.* Error Bars denote SE
 
-#### Tukey-Adjusted Pairwise Comparisons of Sequence Counts Across Blocks
+**Pairwise t-tests were conducted across the 6 time-points, with p-values adjusted using the Holm–Bonferroni method to maintain a familywise error rate of .05**
 
-```{r,echo=FALSE}
-print(TukeyTableTime)
+```{r, echo=FALSE}
+time_pair %>%
+  select(group1, group2, statistic, df, p.adj, p.adj.signif) %>%
+  knitr::kable(digits = 3)
 ```
-
