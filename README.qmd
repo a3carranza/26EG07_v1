@@ -175,6 +175,19 @@ score_graph
 ```
 *Note.* Error Bars denote SE. Score is out of 14.
 
+**Math Means:**
+
+```{r,echo=FALSE}
+kable(mathdiff_means, digits = 2)
+```
+
+**Typing Means:**
+
+```{r,echo=FALSE}
+kable(Typedir_Means, digits = 2)
+```
+
+
 ## Typing Task Data
 
 ```{r,echo=FALSE}
@@ -224,17 +237,6 @@ apa_rstatix(time_tab)
 time_point
 ```
 
-**Math Means:**
-
-```{r}
-kable(mathdiff_means, digits = 2)
-```
-
-**Typing Means:**
-
-```{r}
-kable(typedir_means, digits = 2)
-```
 
 
 *Note.* Error Bars denote SE

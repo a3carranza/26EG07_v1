@@ -49,6 +49,20 @@ blocks.
 
 *Note.* Error Bars denote SE. Score is out of 14.
 
+**Math Means:**
+
+| math_difficulty | Means |   SD |
+|:----------------|------:|-----:|
+| easy            |  7.67 | 4.07 |
+| hard            |  5.52 | 3.73 |
+
+**Typing Means:**
+
+| focus_direction | Means |   SD |
+|:----------------|------:|-----:|
+| math            |  6.19 | 4.01 |
+| typing          |  7.00 | 4.05 |
+
 ## Typing Task Data
 
 | Effect                            |  df | df (error) |    F |    p | Partial η² |
@@ -83,10 +97,6 @@ Mauchly’s test indicated a violation of sphericity, *W* = 0.18, *p* \<
   η²<sub>p</sub> = .63
 
 ![](README_files/figure-commonmark/Time_point_graph-1.png)
-
-**Math Means:** `print(mathdiff_means)`
-
-**Typing means:** `print(Typedir_Means)`
 
 *Note.* Error Bars denote SE
 
