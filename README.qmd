@@ -225,10 +225,16 @@ time_point
 ```
 
 **Math Means:**
-`print(mathdiff_means)`
 
-**Typing means:**
-`print(Typedir_Means)`
+```{r}
+kable(mathdiff_means, digits = 2)
+```
+
+**Typing Means:**
+
+```{r}
+kable(typedir_means, digits = 2)
+```
 
 
 *Note.* Error Bars denote SE
